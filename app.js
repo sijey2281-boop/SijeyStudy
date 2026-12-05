@@ -675,23 +675,24 @@ async function loadMySchedule() {
         const text = await res.text();
         if (!text.includes('BEGIN:VEVENT')) return;
 
-        const unfolded = text.replace(/\r?\n[ \t]/g, '');
-        const events = unfolded.split('BEGIN:VEVENT');
+        // Разбиваем по ключевым словам iCal даже если всё в одну строку
+        const events = text.split('BEGIN:VEVENT');
         const newLessons = {};
         const cleanSubjects = new Set();
 
+        const extractField = (block, fieldName) => {
+            const regex = new RegExp(fieldName + '[^:]*:(.*?)(?=\\s+(?:DTSTART|DTEND|DTSTAMP|UID|CREATED|DESCRIPTION|LAST-MODIFIED|LOCATION|SEQUENCE|STATUS|SUMMARY|TRANSP|END:VEVENT))', 's');
+            const match = block.match(regex);
+            return match ? match[1].replace(/\\,/g, ',').trim() : '';
+        };
+
         for (let i = 1; i < events.length; i++) {
             const block = events[i].split('END:VEVENT')[0];
-            const lines = block.split(/\r?\n/);
-            let summary = '', dtstart = '', dtend = '', location = '', teacher = '';
-
-            lines.forEach(line => {
-                if (line.startsWith('SUMMARY')) summary = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
-                if (line.startsWith('DTSTART')) dtstart = line;
-                if (line.startsWith('DTEND')) dtend = line;
-                if (line.startsWith('LOCATION')) location = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
-                if (line.startsWith('DESCRIPTION')) teacher = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
-            });
+            const summary = extractField(block, 'SUMMARY');
+            const dtstart = extractField(block, 'DTSTART');
+            const dtend = extractField(block, 'DTEND');
+            const location = extractField(block, 'LOCATION');
+            const teacher = extractField(block, 'DESCRIPTION');
 
             if (summary && dtstart) {
                 const startObj = parseIcalDate(dtstart);
@@ -721,13 +722,16 @@ async function loadMySchedule() {
             }
         }
 
-        appData.lessons = newLessons;
-        appData.subjects = Array.from(cleanSubjects);
-        saveData();
-        render();
+        if (Object.keys(newLessons).length > 0) {
+            appData.lessons = newLessons;
+            appData.subjects = Array.from(cleanSubjects);
+            saveData();
+            render();
+        }
     } catch (e) {}
 }
 
 render();
 loadMySchedule();
+
 
