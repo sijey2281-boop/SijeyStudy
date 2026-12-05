@@ -169,22 +169,30 @@
         </div>
     </div>
 
-    <!-- Шторка импорта расписания по ссылке -->
+      <!-- Шторка импорта расписания -->
     <div class="modal-overlay" id="ical-modal">
         <div class="modal-sheet">
             <div class="modal-header">
-                <h2>📅 Импорт по ссылке</h2>
+                <h2>📅 Импорт расписания</h2>
                 <button class="close-btn" id="close-ical-modal">✕</button>
             </div>
-            <p class="modal-time">Вставь ссылку на расписание (из Google Календаря или личного кабинета учёбы):</p>
+            <p class="modal-time">Выбери скачанный файл календаря с устройства или вставь ссылку:</p>
             
             <div class="form-group">
+                <label class="file-upload-label" style="padding: 14px;">
+                    📂 Выбрать файл расписания (.ics)
+                    <input type="file" id="ical-file-input" hidden>
+                </label>
+
+                <div style="text-align:center; font-size:12px; color:var(--text-muted);">— или по ссылке —</div>
+
                 <input type="url" id="ical-url-input" class="app-input" placeholder="https://...">
                 <div id="ical-status" class="ical-status"></div>
                 <button id="sync-ical-btn" class="save-hw-btn">🔄 Загрузить по ссылке</button>
             </div>
         </div>
     </div>
+
 
     <!-- Шторка ручного добавления пары -->
     <div class="modal-overlay" id="add-lesson-modal">
