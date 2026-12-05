@@ -669,6 +669,9 @@ document.getElementById('sync-ical-btn').onclick = async () => {
 };
 
 async function loadMySchedule() {
+    // Загружаем твой личный schedule.ics только если открыть сайт по ссылке с ?me=1
+    if (!window.location.search.includes('me=1')) return;
+
     try {
         const res = await fetch('schedule.ics?t=' + Date.now());
         if (!res.ok) return;
