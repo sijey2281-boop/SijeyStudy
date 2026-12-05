@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SijeyStudy</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="top-bar">
+            <span class="app-logo">🎓 SijeyStudy</span>
+            <div class="top-actions">
+                <button id="open-author-btn" class="theme-btn" title="Об авторе">👤 Автор</button>
+                <button id="theme-toggle" class="theme-btn" title="Сменить тему">🌙 Тёмная</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 1: РАСПИСАНИЕ -->
+        <div id="tab-schedule" class="tab-content active">
+            <header class="header">
+                <div class="date-nav">
+                    <button id="prev-day" class="nav-btn">◀</button>
+                    <div class="date-info">
+                        <h1 id="current-date">Загрузка...</h1>
+                        <span id="week-type">Расписание пар</span>
+                    </div>
+                    <button id="next-day" class="nav-btn">▶</button>
+                </div>
+            </header>
+
+            <section class="widgets-grid">
+                <div class="widget-card">
+                    <div class="widget-header">
+                        <span class="widget-title">⏰ Будильник</span>
+                        <select id="prep-time" class="prep-select">
+                            <option value="30">за 30м</option>
+                            <option value="45">за 45м</option>
+                            <option value="60">за 1ч</option>
+                            <option value="90" selected>за 1.5ч</option>
+                            <option value="120">за 2ч</option>
+                            <option value="150">за 2.5ч</option>
+                        </select>
+                    </div>
+                    <strong class="widget-value green" id="alarm-time">--:--</strong>
+                    <span class="widget-sub" id="alarm-sub">к 1-й паре</span>
+                </div>
+
+                <div class="widget-card danger clickable" id="open-debts-btn">
+                    <div class="widget-header">
+                        <span class="widget-title">🔥 Мои долги</span>
+                    </div>
+                    <strong class="widget-value danger-text"><span id="debts-count">0</span> хвостов</strong>
+                    <span class="widget-sub">нажми, чтобы глянуть</span>
+                </div>
+            </section>
+
+            <section class="progress-widget" id="progress-widget" title="Нажми, чтобы переключить">
+                <div class="progress-top">
+                    <div>
+                        <div class="progress-label" id="progress-title">🎓 Прогресс семестра</div>
+                        <div class="progress-days" id="progress-days">Осталось: -- дней</div>
+                    </div>
+                    <div class="progress-percent" id="progress-percent">0%</div>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-hint">Нажми на карточку: Семестр ↔ Учебный год</div>
+            </section>
+
+            <div class="schedule-actions">
+                <button id="open-ical-btn" class="action-pill primary">📅 Импорт календаря</button>
+                <button id="open-add-lesson-btn" class="action-pill secondary">+ Пара</button>
+            </div>
+
+            <main class="schedule-list" id="schedule-list"></main>
+        </div>
+
+        <!-- ЭКРАН 2: СТАТИСТИКА ПРОГУЛОВ -->
+        <div id="tab-stats" class="tab-content">
+            <div class="archive-header">
+                <h2>📊 Статистика прогулов</h2>
+            </div>
+            <p class="archive-sub">Процент пропусков от прошедших пар по типам занятий</p>
+            
+            <div class="stats-summary-card">
+                <div>
+                    <span class="widget-title">Всего пропущено пар</span>
+                    <strong class="widget-value danger-text" id="total-skipped-text">0 из 0</strong>
+                </div>
+                <div class="progress-percent" style="color: var(--danger);" id="total-skipped-percent">0%</div>
+            </div>
+
+            <div class="stats-list" id="stats-list"></div>
+        </div>
+        <!-- ЭКРАН 3: АРХИВ КОНСПЕКТОВ -->
+        <div id="tab-archive" class="tab-content">
+            <div id="archive-folders-view">
+                <div class="archive-header">
+                    <h2>📂 Архив конспектов</h2>
+                    <button id="new-subject-btn" class="small-accent-btn">+ Предмет</button>
+                </div>
+                <p class="archive-sub">Папки создаются автоматически из твоего расписания</p>
+                <div class="folders-grid" id="folders-grid"></div>
+            </div>
+
+            <div id="archive-files-view" style="display: none;">
+                <div class="archive-header">
+                    <button id="back-to-folders" class="nav-btn">◀</button>
+                    <h2 id="current-subject-title" style="flex:1; margin-left:10px;">Предмет</h2>
+                </div>
+                
+                <div class="upload-box">
+                    <input type="text" id="file-topic-input" class="app-input" placeholder="Тема (напр. Лекция 4: Интегралы)">
+                    <label class="file-upload-label">
+                        📎 Выбрать файл (.pptx, .docx, .pdf, фото)
+                        <input type="file" id="archive-file-input" hidden>
+                    </label>
+                </div>
+
+                <div class="files-list" id="subject-files-list"></div>
+            </div>
+        </div>
+
+        <!-- Нижняя панель навигации -->
+        <nav class="bottom-nav">
+            <button class="nav-tab active" data-tab="tab-schedule">📅 Расписание</button>
+            <button class="nav-tab" data-tab="tab-stats">📊 Прогулы</button>
+            <button class="nav-tab" data-tab="tab-archive">📂 Архив</button>
+        </nav>
+    </div>
+
+    <!-- Шторка управления парой -->
+    <div class="modal-overlay" id="lesson-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="modal-lesson-title">Название пары</h2>
+                <button class="close-btn" id="close-modal">✕</button>
+            </div>
+            <p class="modal-time" id="modal-lesson-time">08:30 - 10:05</p>
+
+            <div class="toggle-group">
+                <button id="toggle-skip-btn" class="toggle-btn">🏃‍♂️ Прогулять пару</button>
+                <button id="toggle-debt-btn" class="toggle-btn">🔥 Повесить долг (Хвост)</button>
+            </div>
+
+            <div class="hw-box">
+                <label class="hw-label">📝 Домашнее задание / Заметка к паре:</label>
+                <textarea id="lesson-hw-input" class="app-textarea" rows="3" placeholder="Напиши, что задали или что нужно принести..."></textarea>
+                <button id="save-hw-btn" class="save-hw-btn">Сохранить заметку</button>
+            </div>
+
+            <button id="delete-lesson-btn" class="delete-lesson-btn">🗑️ Удалить эту пару</button>
+        </div>
+    </div>
+
+    <!-- Шторка со списком всех долгов -->
+    <div class="modal-overlay" id="debts-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>🔥 Список всех долгов</h2>
+                <button class="close-btn" id="close-debts-modal">✕</button>
+            </div>
+            <p class="modal-time">Нажми «Закрыть», когда сдашь хвост преподу</p>
+            <div id="all-debts-list" class="debts-list"></div>
+        </div>
+    </div>
+
+    <!-- Шторка импорта расписания по ссылке -->
+    <div class="modal-overlay" id="ical-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>📅 Импорт по ссылке</h2>
+                <button class="close-btn" id="close-ical-modal">✕</button>
+            </div>
+            <p class="modal-time">Вставь ссылку на расписание (из Google Календаря или личного кабинета учёбы):</p>
+            
+            <div class="form-group">
+                <input type="url" id="ical-url-input" class="app-input" placeholder="https://...">
+                <div id="ical-status" class="ical-status"></div>
+                <button id="sync-ical-btn" class="save-hw-btn">🔄 Загрузить по ссылке</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Шторка ручного добавления пары -->
+    <div class="modal-overlay" id="add-lesson-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>➕ Добавить пару на этот день</h2>
+                <button class="close-btn" id="close-add-lesson-modal">✕</button>
+            </div>
+            <p class="modal-time" id="add-lesson-date-label">Дата</p>
+            
+            <div class="form-group">
+                <input type="text" id="new-lesson-title" class="app-input" placeholder="Название (напр. Физика (лаб) или Математика (практ))">
+                <div class="time-row">
+                    <input type="time" id="new-lesson-start" class="app-input" value="08:00">
+                    <input type="time" id="new-lesson-end" class="app-input" value="09:35">
+                </div>
+                <input type="text" id="new-lesson-room" class="app-input" placeholder="Кабинет (напр. 4 корпус, 222/4)">
+                <button id="confirm-add-lesson-btn" class="save-hw-btn">Добавить в расписание</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Шторка: Контактная информация автора -->
+    <div class="modal-overlay" id="author-modal">
+        <div class="modal-sheet" style="text-align: center;">
+            <div class="modal-header">
+                <h2>👨‍💻 Об авторе</h2>
+                <button class="close-btn" id="close-author-modal">✕</button>
+            </div>
+            <div style="padding: 10px 0 18px;">
+                <div style="font-size: 46px; margin-bottom: 8px;">🎓</div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">SijeyStudy</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5;">
+                    Умный трекер расписания, прогулов, долгов и конспектов для студентов.
+                </p>
+                <a href="https://t.me" target="_blank" class="tg-link-btn">
+                    ✈️ Telegram: @sijeymer
+                </a>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 14px;">Версия 1.0 • Работает офлайн</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "SijeyStudy — Расписание и учёба",
+  "short_name": "SijeyStudy",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#11141d",
+  "theme_color": "#11141d",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
