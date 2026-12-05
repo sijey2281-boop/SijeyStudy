@@ -672,27 +672,32 @@ async function loadMySchedule() {
     try {
         const res = await fetch('schedule.ics?t=' + Date.now());
         if (!res.ok) return;
-        const text = await res.text();
+        let text = await res.text();
         if (!text.includes('BEGIN:VEVENT')) return;
 
-        // Разбиваем по ключевым словам iCal даже если всё в одну строку
+        // Восстанавливаем переносы строк перед ключевыми тегами iCal
+        const tags = ['BEGIN:', 'END:', 'DTSTART', 'DTEND', 'DTSTAMP', 'UID:', 'CREATED', 'DESCRIPTION:', 'LAST-MODIFIED', 'LOCATION:', 'SEQUENCE:', 'STATUS:', 'SUMMARY:', 'TRANSP:'];
+        tags.forEach(tag => {
+            text = text.split(tag).join('\n' + tag);
+        });
+
         const events = text.split('BEGIN:VEVENT');
         const newLessons = {};
         const cleanSubjects = new Set();
 
-        const extractField = (block, fieldName) => {
-            const regex = new RegExp(fieldName + '[^:]*:(.*?)(?=\\s+(?:DTSTART|DTEND|DTSTAMP|UID|CREATED|DESCRIPTION|LAST-MODIFIED|LOCATION|SEQUENCE|STATUS|SUMMARY|TRANSP|END:VEVENT))', 's');
-            const match = block.match(regex);
-            return match ? match[1].replace(/\\,/g, ',').trim() : '';
-        };
-
         for (let i = 1; i < events.length; i++) {
             const block = events[i].split('END:VEVENT')[0];
-            const summary = extractField(block, 'SUMMARY');
-            const dtstart = extractField(block, 'DTSTART');
-            const dtend = extractField(block, 'DTEND');
-            const location = extractField(block, 'LOCATION');
-            const teacher = extractField(block, 'DESCRIPTION');
+            const lines = block.split('\n');
+            let summary = '', dtstart = '', dtend = '', location = '', teacher = '';
+
+            lines.forEach(line => {
+                const l = line.trim();
+                if (l.startsWith('SUMMARY:')) summary = l.slice(8).replace(/\\,/g, ',').trim();
+                if (l.startsWith('DTSTART')) dtstart = l;
+                if (l.startsWith('DTEND')) dtend = l;
+                if (l.startsWith('LOCATION:')) location = l.slice(9).replace(/\\,/g, ',').trim();
+                if (l.startsWith('DESCRIPTION:')) teacher = l.slice(12).replace(/\\,/g, ',').trim();
+            });
 
             if (summary && dtstart) {
                 const startObj = parseIcalDate(dtstart);
@@ -733,5 +738,3 @@ async function loadMySchedule() {
 
 render();
 loadMySchedule();
-
-
