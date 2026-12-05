@@ -1,7 +1,8 @@
 {
-  "name": "SijeyStudy",
+  "name": "SijeyStudy — Расписание и учёба",
   "short_name": "SijeyStudy",
-  "start_url": "index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#11141d",
   "theme_color": "#11141d",
@@ -9,7 +10,9 @@
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
+
