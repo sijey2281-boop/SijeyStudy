@@ -668,4 +668,66 @@ document.getElementById('sync-ical-btn').onclick = async () => {
     setTimeout(() => document.getElementById('ical-modal').classList.remove('active'), 1200);
 };
 
+async function loadMySchedule() {
+    try {
+        const res = await fetch('schedule.ics?t=' + Date.now());
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!text.includes('BEGIN:VEVENT')) return;
+
+        const unfolded = text.replace(/\r?\n[ \t]/g, '');
+        const events = unfolded.split('BEGIN:VEVENT');
+        const newLessons = {};
+        const cleanSubjects = new Set();
+
+        for (let i = 1; i < events.length; i++) {
+            const block = events[i].split('END:VEVENT')[0];
+            const lines = block.split(/\r?\n/);
+            let summary = '', dtstart = '', dtend = '', location = '', teacher = '';
+
+            lines.forEach(line => {
+                if (line.startsWith('SUMMARY')) summary = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
+                if (line.startsWith('DTSTART')) dtstart = line;
+                if (line.startsWith('DTEND')) dtend = line;
+                if (line.startsWith('LOCATION')) location = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
+                if (line.startsWith('DESCRIPTION')) teacher = line.split(':').slice(1).join(':').replace(/\\,/g, ',').trim();
+            });
+
+            if (summary && dtstart) {
+                const startObj = parseIcalDate(dtstart);
+                const endObj = dtend ? parseIcalDate(dtend) : new Date(startObj.getTime() + 95 * 60000);
+                const dateKey = `${startObj.getFullYear()}-${String(startObj.getMonth() + 1).padStart(2, '0')}-${String(startObj.getDate()).padStart(2, '0')}`;
+                const timeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+                const endTimeStr = `${String(endObj.getHours()).padStart(2, '0')}:${String(endObj.getMinutes()).padStart(2, '0')}`;
+                const shortRoom = location.replace(/^ПГНИУ,\s*/i, '');
+                const metaInfo = teacher ? `${shortRoom} • ${teacher}` : shortRoom;
+
+                cleanSubjects.add(getCleanSubjectName(summary));
+
+                const oldDay = appData.lessons[dateKey] || [];
+                const existing = oldDay.find(l => l.time === timeStr && l.title === summary);
+
+                if (!newLessons[dateKey]) newLessons[dateKey] = [];
+                newLessons[dateKey].push({
+                    id: existing ? existing.id : Date.now() + i,
+                    time: timeStr,
+                    endTime: endTimeStr,
+                    title: summary,
+                    room: metaInfo || 'по расписанию',
+                    skipped: existing ? existing.skipped : false,
+                    hasDebt: existing ? existing.hasDebt : false,
+                    homework: existing ? existing.homework : ''
+                });
+            }
+        }
+
+        appData.lessons = newLessons;
+        appData.subjects = Array.from(cleanSubjects);
+        saveData();
+        render();
+    } catch (e) {}
+}
+
 render();
+loadMySchedule();
+
