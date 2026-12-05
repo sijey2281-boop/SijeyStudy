@@ -669,8 +669,18 @@ document.getElementById('sync-ical-btn').onclick = async () => {
 };
 
 async function loadMySchedule() {
-    // Загружаем твой личный schedule.ics только если открыть сайт по ссылке с ?me=1
-    if (!window.location.search.includes('me=1')) return;
+    // Если ссылка БЕЗ ?me=1, сбрасываем личные пары ПГНИУ (оставляем чистый трекер)
+    if (!window.location.search.includes('me=1')) {
+        const hasPsu = Object.values(appData.lessons).some(day => day.some(l => (l.room || '').includes('корпус') || (l.room || '').includes('Лыжная')));
+        if (hasPsu) {
+            appData.lessons = {};
+            appData.subjects = [];
+            saveData();
+            render();
+        }
+        return;
+    }
+
 
     try {
         const res = await fetch('schedule.ics?t=' + Date.now());
