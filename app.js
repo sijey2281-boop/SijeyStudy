@@ -669,8 +669,12 @@ document.getElementById('sync-ical-btn').onclick = async () => {
 };
 
 async function loadMySchedule() {
-    // Если ссылка БЕЗ ?me=1, сбрасываем личные пары ПГНИУ (оставляем чистый трекер)
-    if (!window.location.search.includes('me=1')) {
+    if (window.location.search.includes('me=1')) {
+        localStorage.setItem('sijey_owner', 'true');
+    }
+
+    // Если это НЕ твой телефон, очищаем личные пары ПГНИУ
+    if (localStorage.getItem('sijey_owner') !== 'true') {
         const hasPsu = Object.values(appData.lessons).some(day => day.some(l => (l.room || '').includes('корпус') || (l.room || '').includes('Лыжная')));
         if (hasPsu) {
             appData.lessons = {};
@@ -680,6 +684,7 @@ async function loadMySchedule() {
         }
         return;
     }
+
 
 
     try {
