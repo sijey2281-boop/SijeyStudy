@@ -749,5 +749,80 @@ async function loadMySchedule() {
     } catch (e) {}
 }
 
+document.getElementById('ical-file-input').onchange = (e) => {
+    const file = e.target.files[0];
+    const statusEl = document.getElementById('ical-status');
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        let text = ev.target.result;
+        if (!text.includes('BEGIN:VEVENT')) {
+            statusEl.textContent = '❌ В этом файле нет расписания.';
+            return;
+        }
+
+        const tags = ['BEGIN:', 'END:', 'DTSTART', 'DTEND', 'DTSTAMP', 'UID:', 'CREATED', 'DESCRIPTION:', 'LAST-MODIFIED', 'LOCATION:', 'SEQUENCE:', 'STATUS:', 'SUMMARY:', 'TRANSP:'];
+        tags.forEach(tag => {
+            text = text.split(tag).join('\n' + tag);
+        });
+
+        const events = text.split('BEGIN:VEVENT');
+        const newLessons = {};
+        const cleanSubjects = new Set();
+        let importedCount = 0;
+
+        for (let i = 1; i < events.length; i++) {
+            const block = events[i].split('END:VEVENT')[0];
+            const lines = block.split('\n');
+            let summary = '', dtstart = '', dtend = '', location = '', teacher = '';
+
+            lines.forEach(line => {
+                const l = line.trim();
+                if (l.startsWith('SUMMARY:')) summary = l.slice(8).replace(/\\,/g, ',').trim();
+                if (l.startsWith('DTSTART')) dtstart = l;
+                if (l.startsWith('DTEND')) dtend = l;
+                if (l.startsWith('LOCATION:')) location = l.slice(9).replace(/\\,/g, ',').trim();
+                if (l.startsWith('DESCRIPTION:')) teacher = l.slice(12).replace(/\\,/g, ',').trim();
+            });
+
+            if (summary && dtstart) {
+                const startObj = parseIcalDate(dtstart);
+                const endObj = dtend ? parseIcalDate(dtend) : new Date(startObj.getTime() + 95 * 60000);
+                const dateKey = `${startObj.getFullYear()}-${String(startObj.getMonth() + 1).padStart(2, '0')}-${String(startObj.getDate()).padStart(2, '0')}`;
+                const timeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+                const endTimeStr = `${String(endObj.getHours()).padStart(2, '0')}:${String(endObj.getMinutes()).padStart(2, '0')}`;
+                const shortRoom = location.replace(/^ПГНИУ,\s*/i, '');
+                const metaInfo = teacher ? `${shortRoom} • ${teacher}` : shortRoom;
+
+                cleanSubjects.add(getCleanSubjectName(summary));
+
+                if (!newLessons[dateKey]) newLessons[dateKey] = [];
+                newLessons[dateKey].push({
+                    id: Date.now() + i,
+                    time: timeStr,
+                    endTime: endTimeStr,
+                    title: summary,
+                    room: metaInfo || 'по расписанию',
+                    skipped: false,
+                    hasDebt: false,
+                    homework: ''
+                });
+                importedCount++;
+            }
+        }
+
+        if (importedCount > 0) {
+            appData.lessons = newLessons;
+            appData.subjects = Array.from(cleanSubjects);
+            saveData();
+            render();
+            statusEl.textContent = `✅ Готово! Загружено пар: ${importedCount}`;
+            setTimeout(() => document.getElementById('ical-modal').classList.remove('active'), 1200);
+        }
+    };
+    reader.readAsText(file);
+};
+
 render();
 loadMySchedule();
